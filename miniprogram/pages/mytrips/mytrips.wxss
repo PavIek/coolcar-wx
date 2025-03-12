@@ -1,0 +1,110 @@
+/* pages/mytrips/mytrips.wxss */
+page {
+    height: 100%;
+}
+
+swiper {
+    width: 750rpx;
+    height: 319rpx;
+}
+
+.swiper-image {
+    width: 100%;
+    height: 100%;
+}
+
+.avatar-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.cu-avatar-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5000px;
+}
+
+.margin-right-xs {
+    margin-right: 20rpx;
+}
+
+.margin-right-xl {
+    margin-right: 50rpx;
+}
+
+.text-blue {
+    color: blue;
+}
+
+.cu-avatar {
+    width: 3em;
+    height: 3em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5000px;
+}
+
+.trip-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.detail-row {
+    display: flex;
+}
+
+.fee {
+    font-style: italic;
+}
+
+.trip {
+    border-radius: 25rpx;
+}
+
+.cu-bar .action {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.cuIcon-title:before {
+	content: "\e82f";
+}
+
+.mytrips-heading {
+    position: absolute;
+    left: 50rpx;
+    font-style: italic;
+    font-weight: bold;
+}
+
+.nav-container {
+    display: flex;
+}
+
+.nav-container swiper {
+    width: 200rpx;
+}
+
+.nav .cu-item {
+    margin: unset;
+    padding: unset;
+    text-align: center;
+}
+
+.cur {
+    content: "";
+    width: 8rpx;
+    border-radius: 10rpx 0 0 10rpx;
+    position: absolute;
+    background-color: currentColor;
+    top: 0;
+    right: 0rpx;
+    bottom: 0;
+    margin: auto;
+}

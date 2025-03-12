@@ -1,0 +1,32 @@
+/* pages/lock/lock.wxss */
+
+.static-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.avatar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 200rpx;
+}
+
+.margin-top {
+    margin-top: 30rpx;
+}
+
+.switch-container {
+    display: flex;
+    align-items: center;
+    width: 8em;
+    justify-content: space-between;
+}
+
+.switch-container-img {
+    width: 3em;
+    height: 3em;
+    border-radius: 5000px;
+}

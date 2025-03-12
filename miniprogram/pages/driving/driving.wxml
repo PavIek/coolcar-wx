@@ -1,0 +1,21 @@
+<!--pages/driving/driving.wxml-->
+<view class="container">
+  <view class="pannel padding-bottom">
+    <view class="payment margin-top">
+        <view class="time">
+            <mp-icon icon="time" class="" color="orange" size="{{35}}"></mp-icon>
+            <text class="time-driven">{{elapsed}}</text>
+        </view>
+        <view class="fee">
+            <text>费用：{{fee}}元</text>
+        </view>
+    </view>
+    <button class="end-trip-btn" style="width:100%;" bindtap="onEndTripTap">结束行程</button>
+  </view>
+  <map
+    id="map"
+    latitude="{{location.latitude}}"
+    longitude="{{location.longitude}}"
+    show-location
+    scale="{{scale}}" />
+</view>
