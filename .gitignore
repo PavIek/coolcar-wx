@@ -1,0 +1,8 @@
+*test
+*.out
+.vscode
+_degbug_bin
+**/wx/**/*.js
+node_modules
+miniprogram_npm
+project.private.config.json

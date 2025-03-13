@@ -2,14 +2,16 @@
   "name": "miniprogram-ts-quickstart",
   "version": "1.0.0",
   "description": "",
-  "scripts": {
-  },
+  "scripts": {},
   "keywords": [],
   "author": "",
   "license": "",
-  "dependencies": {
-  },
+  "type": "module",
   "devDependencies": {
     "miniprogram-api-typings": "^3.8.5"
+  },
+  "dependencies": {
+    "protobufjs": "^7.4.0",
+    "camelcase-keys": "v7.0.2"
   }
 }
