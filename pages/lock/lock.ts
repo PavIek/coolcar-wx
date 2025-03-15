@@ -1,5 +1,6 @@
 // pages/lock/lock.ts
 
+import { TripService } from "../../service/trip"
 import { drving, LockOpts } from "../../utils/routing"
 
 const shareLocationKey = 'share_location'
@@ -40,6 +41,12 @@ Component({
             // TODO: 需双向绑定
             avatarURL: this.data.shareLocation ? this.data.avatarURL : '',
           })
+
+          TripService.CreateTrip({
+            start: 'abc',
+          })
+          return
+
           const tripID = 'trip456'
 
           wx.showLoading({

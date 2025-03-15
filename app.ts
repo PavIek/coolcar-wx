@@ -1,6 +1,4 @@
-import camelcaseKeys from "camelcase-keys"
-import { coolcar } from "./service/proto_gen/trip_pb"
-import { loginPromise } from "./utils/util"
+import { Coolcar } from "./service/request"
 
 // app.ts
 App<IAppOption>({
@@ -32,29 +30,7 @@ App<IAppOption>({
       province: ''
   }
   },
-  onLaunch() {
-    wx.request({
-      url: 'http://localhost:8080/trip/123',
-      method: 'GET',
-      success: res => {
-        const getTripRes = coolcar.GetTripResponse.fromObject(camelcaseKeys(res.data as object, {deep: true}))
-        console.log(getTripRes)
-        console.log('trip status is', coolcar.TripStatus[getTripRes.trip?.status!])
-      },
-      fail: console.error,
-    })
-
-    // 登录
-    loginPromise().then(res => {
-      console.log('wx.login', res.code)
-    }).catch(err => {
-      console.log('something is wrong', err)
-    })
-    // wx.login({
-    //   success: res => {
-    //     console.log('wx.login', res.code)
-    //     // 发送 res.code 到后台换取 openId, sessionKey, unionId
-    //   },
-    // })
+  async onLaunch() {
+    Coolcar.login()
   },
 })

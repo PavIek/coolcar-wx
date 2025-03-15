@@ -3,6 +3,7 @@
 .vscode
 _degbug_bin
 **/wx/**/*.js
+!**/wx/service/proto_gen/**/*.js
 node_modules
 miniprogram_npm
 project.private.config.json
