@@ -26,7 +26,7 @@
         </button>
         <image wx:if="{{avatarURL}}" class="cu-avatar round lg bg-grey margin-xs" src="{{avatarURL}}"/>
     </view>
-    <view class="margin-right-xl text-blue" bindtap="onRegisterTap">驾驶资格未认证</view>
+    <view class="margin-right-xl text-blue" bindtap="onRegisterTap">驾驶资格{{licStatus}}</view>
   </view>
 </view>
 <!--注：此处需要特别注意，当scroll-view的scroll-top和scroll-into-view同时存在时，scroll-into-view无法正常工作(在开发者工具中用appData测试得出的答案)-->
@@ -49,7 +49,7 @@
       <view class='cu-bar padding-right'>
         <view class='action'>
           <view>
-            <text class='cuIcon-title text-green'></text>{{item.data.id}}
+            <text class='cuIcon-title text-green'></text>{{item.data.shortId}}
           </view>
           <view>{{item.data.status}}</view>
         </view>
@@ -58,19 +58,19 @@
         <view class="detail-l">
             <view class="detail-row">
                 <view class="field padding-lr">起</view>
-                <view class="value text-black text-bold">{{item.data.start}}</view>                
+                <view class="value text-black text-bold">{{item.data.start}}</view>
             </view>
             <view class="detail-row">
                 <view class="field padding-lr">终</view>
-                <view class="value text-black text-bold">{{item.data.end}}</view>                
+                <view class="value text-black text-bold">{{item.data.end}}</view>
             </view>
             <view class="detail-row">
                 <view class="field padding-lr">距</view>
-                <view class="value text-black text-bold">{{item.data.distance}}</view>                
+                <view class="value text-black text-bold">{{item.data.distance}}</view>
             </view>
             <view class="detail-row">
                 <view class="field padding-lr">时</view>
-                <view class="value text-black text-bold">{{item.data.duration}}</view>                
+                <view class="value text-black text-bold">{{item.data.duration}}</view>
             </view>
         </view>
         <view class="detail-r">

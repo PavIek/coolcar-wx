@@ -1,6 +1,9 @@
 // index.ts
 
-import { lock, mytrips, register } from "../../utils/routing"
+import { ProfileService } from "../../service/profile"
+import { rental } from "../../service/proto_gen/rental/rental_pb"
+import { TripService } from "../../service/trip"
+import { drving, lock, mytrips, register } from "../../utils/routing"
 
 Component({
   data: {
@@ -74,19 +77,36 @@ Component({
         }
       })
     },
-    onScanTap() {
-      const navigateToRegister = async () => {
-        await this.selectComponent('#licModal').showModal()
-        // TODO: get car id from result
-        const carID = 'car123'
-        const redirectURL = lock({
-          car_id: carID,
-        })
+    async onScanTap() {
+      const trips = await TripService.getTrips(rental.v1.TripStatus.IN_PROGRESS)
+      if ((trips.trips?.length || 0) > 0) {
+        await this.selectComponent('#tripModal').showModal()
         wx.navigateTo({
-          url: register({
-            redirectURL,
+          url: drving({
+            trip_id: trips.trips![0].id!,
           })
         })
+        return
+      }
+      const navigateToRegister = async () => {
+        // TODO: get car id from result
+        const carID = 'car123'
+        const lockURL = lock({
+          car_id: carID,
+        })
+        const prof = await ProfileService.getProfile()
+        if (prof.identityStatus === rental.v1.IdentityStatus.VERIFIED) {
+          wx.navigateTo({
+            url: lockURL,
+          })
+        } else {
+          await this.selectComponent('#licModal').showModal()
+          wx.navigateTo({
+            url: register({
+              redirectURL: lockURL,
+            })
+          })
+        }
       }
       wx.scanCode({
         success: console.error,

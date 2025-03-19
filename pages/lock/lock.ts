@@ -1,5 +1,6 @@
 // pages/lock/lock.ts
 
+import { rental } from "../../service/proto_gen/rental/rental_pb"
 import { TripService } from "../../service/trip"
 import { drving, LockOpts } from "../../utils/routing"
 
@@ -9,13 +10,14 @@ Component({
   data: {
     shareLocation: false,
     avatarURL: '',
+    carID: '',
   },
   methods: {
     onLoad(opt: LockOpts) {
-      console.log('unlocking car', opt.car_id)
       this.setData({
         avatarURL: getApp().globalData.userInfo.avatarUrl,
         shareLocation: wx.getStorageSync(shareLocationKey) || false,
+        carID: opt.car_id,
       })
     },
     onChooseAvatar(e: any) {
@@ -32,7 +34,7 @@ Component({
     onUnlockTap() {
       wx.getLocation({
         type: 'gcj02',
-        success: loc => {
+        success: async loc => {
           console.log('starting a trip', {
             location: {
               latitude: loc.latitude,
@@ -41,14 +43,30 @@ Component({
             // TODO: 需双向绑定
             avatarURL: this.data.shareLocation ? this.data.avatarURL : '',
           })
-
-          TripService.CreateTrip({
-            start: 'abc',
-          })
-          return
-
-          const tripID = 'trip456'
-
+          if (!this.data.carID) {
+            console.error('no carID specified')
+            return
+          }
+          let trip: rental.v1.ITripEntity
+          try {
+            trip = await TripService.createTrip({
+              start: {
+                latitude: loc.latitude,
+                longitude: loc.longitude,
+              },
+              carId: this.data.carID,
+            })
+            if (!trip.id) {
+              console.error('no tripID in response', trip)
+              return
+            }
+          } catch(err) {
+            wx.showToast({
+              title: '创建行程失败',
+              icon: 'none',
+            })
+            return
+          }
           wx.showLoading({
             title: '开锁中',
             mask: true,
@@ -56,7 +74,7 @@ Component({
           setTimeout(() => {
             wx.redirectTo({
               url: drving({
-                trip_id: tripID
+                trip_id: trip.id!,
               }),
               complete: () => {
                 wx.hideLoading()

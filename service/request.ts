@@ -13,7 +13,7 @@ export namespace Coolcar {
     export interface RequestOption<REQ, RES> {
         method: 'GET'|'PUT'|'POST'|'DELETE'
         path: string
-        data: REQ
+        data?: REQ
         respMarshaller: (r: object)=>RES
     }
 
@@ -102,6 +102,30 @@ export namespace Coolcar {
         return new Promise((resolve, reject) => {
             wx.login({
                 success: resolve,
+                fail: reject,
+            })
+        })
+    }
+
+    export interface UploadFileOpts {
+        localPath: string
+        url: string
+    }
+
+    export function uploadfile(o: UploadFileOpts): Promise<void> {
+        const data = wx.getFileSystemManager().readFileSync(o.localPath)
+        return new Promise((resolve, reject) => {
+            wx.request({
+                method: 'PUT',
+                url: o.url,
+                data,
+                success: res => {
+                    if (res.statusCode >= 400) {
+                        reject(res)
+                    } else {
+                        resolve()
+                    }
+                },
                 fail: reject,
             })
         })
