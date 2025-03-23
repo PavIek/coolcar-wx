@@ -1,9 +1,23 @@
 // index.ts
 
+import { CarService } from "../../service/car"
 import { ProfileService } from "../../service/profile"
 import { rental } from "../../service/proto_gen/rental/rental_pb"
 import { TripService } from "../../service/trip"
 import { drving, lock, mytrips, register } from "../../utils/routing"
+
+interface Marker {
+  iconPath: string
+  id: number
+  latitude: number
+  longitude: number
+  width: number
+  height: number
+}
+
+const defaultAvatar = '/resources/car.png'
+const initialLat = 29.755668615201788
+const initialLng = 121.86790315980448
 
 Component({
   data: {
@@ -26,38 +40,22 @@ Component({
       enableTraffic: false,
     },
     location: {
-      latitude: 23.099994,
-      longitude: 113.324520,
+      latitude: initialLat,
+      longitude: initialLng,
     },
-    scale: 19,
-    markers: [
-      {
-        iconPath: "/resources/car.png",
-        id: 0,
-        latitude: 23.099994,
-        longitude: 113.324520,
-        width: 50,
-        height: 50
-      },
-      {
-        iconPath: "/resources/car.png",
-        id: 1,
-        latitude: 23.099994,
-        longitude: 114.324520,
-        width: 50,
-        height: 50
-      },
-      {
-        iconPath: "/resources/car.png",
-        id: 2,
-        latitude: 29.756825521115363,
-        longitude: 121.87222114786053,
-        width: 20,
-        height: 20
-      }
-    ],
+    scale: 15,
+    markers: [] as Marker[],
+    socket: undefined as WechatMiniprogram.SocketTask|undefined,
   },
   methods: {
+    async onLoad() {
+      const userInfo = await getApp<IAppOption>().globalData.userInfo
+      if (userInfo) {
+        this.setData({
+          avatarURL: userInfo.avatarUrl,
+        })
+      }
+    },
     onMyLocationTap() {
       wx.getLocation({
         type: 'gcj02',
@@ -90,7 +88,7 @@ Component({
       }
       const navigateToRegister = async () => {
         // TODO: get car id from result
-        const carID = 'car123'
+        const carID = '67db79a1a177edde56b39cf2'
         const lockURL = lock({
           car_id: carID,
         })
@@ -117,49 +115,98 @@ Component({
       this.setData({
         isPageShowing: true,
       })
-      const userInfo = getApp<IAppOption>().globalData.userInfo
-      console.log(99999, userInfo)
-      this.setData({
-        avatarURL: userInfo?.avatarUrl
-      })
+      if (!this.data.socket) {
+        this.setData({
+          markers: [],
+        }, () => {
+          this.setupCarPosUpdater()
+        })
+      }
     },
     onHide() {
       this.setData({
         isPageShowing: false,
       })
+      if (this.data.socket) {
+        this.data.socket.close({
+          success: () => {
+            this.setData({
+              socket: undefined,
+            })
+          }
+        })
+      }
     },
     onMyTripsTap() {
       wx.navigateTo({
         url: mytrips(),
       })
     },
-    moveCars() {
+    setupCarPosUpdater() {
       const map = wx.createMapContext('map')
-      const markerId = 0
-      const moveCar = (markerId: number) => {
-        const dest = this.data.markers.find(marker => marker.id === markerId)
-        if (!dest) {
+      const markersByCarID = new Map<string, Marker>()
+      let translationInProgress = false
+      const endTranslation = () => {
+        translationInProgress = false
+      }
+      const socket = CarService.subscribe(car => {
+        if (!car.id || translationInProgress || !this.data.isPageShowing) {
+          console.log('dropped')
           return
         }
-        dest.latitude += 0.1
-        dest.longitude += 0.1
-        map.translateMarker({
-          destination: {
-            latitude: dest.latitude,
-            longitude: dest.longitude,
-          },
-          markerId,
-          autoRotate: false,
-          rotate: 0,
-          duration: 5000,
-          animationEnd: () => {
-            if (this.data.isPageShowing) {
-              moveCar(markerId)
-            }
+        const marker = markersByCarID.get(car.id)
+        if (!marker) {
+          const newMarker: Marker = {
+            id: this.data.markers.length,
+            iconPath: car.car?.driver?.avatarUrl || defaultAvatar,
+            latitude: car.car?.position?.latitude || initialLat,
+            longitude: car.car?.position?.longitude || initialLng,
+            height: 20,
+            width: 20,
           }
-        })
-      }
-      moveCar(markerId)
+          markersByCarID.set(car.id, newMarker)
+          this.data.markers.push(newMarker)
+          translationInProgress = true
+          this.setData({
+            markers: this.data.markers,
+          }, endTranslation)
+          return
+        }
+
+        const newAvatar = car.car?.driver?.avatarUrl || defaultAvatar
+        const newLat = car.car?.position?.latitude || initialLat
+        const newLng = car.car?.position?.longitude || initialLng
+        if (marker.iconPath !== newAvatar) {
+          marker.iconPath = newAvatar
+          marker.latitude = newLat
+          marker.longitude = newLng
+          translationInProgress = true
+          this.setData({
+            markers: this.data.markers,
+          }, endTranslation)
+          return
+        }
+
+        if (marker.latitude !== newLat || marker.longitude !== newLng) {
+          translationInProgress = true
+          map.translateMarker({
+            markerId: marker.id,
+            destination: {
+              latitude: newLat,
+              longitude: newLng,
+            },
+            autoRotate: false,
+            rotate: 0,
+            duration: 60,
+            animationEnd: endTranslation
+          })
+        }
+
+
+      })
+      this.setData({
+        socket,
+      })
     },
   }
 })

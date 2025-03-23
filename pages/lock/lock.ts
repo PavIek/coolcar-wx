@@ -1,5 +1,7 @@
 // pages/lock/lock.ts
 
+import { CarService } from "../../service/car"
+import { car } from "../../service/proto_gen/car/car_pb"
 import { rental } from "../../service/proto_gen/rental/rental_pb"
 import { TripService } from "../../service/trip"
 import { drving, LockOpts } from "../../utils/routing"
@@ -11,6 +13,7 @@ Component({
     shareLocation: false,
     avatarURL: '',
     carID: '',
+    carRefresher: 0,
   },
   methods: {
     onLoad(opt: LockOpts) {
@@ -28,21 +31,15 @@ Component({
       app.globalData.userInfo.avatarUrl = e.detail.avatarUrl
     },
     onShareLocation(e: any) {
-      const shareLocation: boolean = e.detail.value
-      wx.setStorageSync(shareLocationKey, shareLocation)
+      this.setData({
+        shareLocation: e.detail.value,
+      })
+      wx.setStorageSync(shareLocationKey, this.data.shareLocation)
     },
     onUnlockTap() {
       wx.getLocation({
         type: 'gcj02',
         success: async loc => {
-          console.log('starting a trip', {
-            location: {
-              latitude: loc.latitude,
-              longitude: loc.longitude,
-            },
-            // TODO: 需双向绑定
-            avatarURL: this.data.shareLocation ? this.data.avatarURL : '',
-          })
           if (!this.data.carID) {
             console.error('no carID specified')
             return
@@ -55,6 +52,7 @@ Component({
                 longitude: loc.longitude,
               },
               carId: this.data.carID,
+              avatarUrl: this.data.shareLocation ? this.data.avatarURL : '',
             })
             if (!trip.id) {
               console.error('no tripID in response', trip)
@@ -71,16 +69,23 @@ Component({
             title: '开锁中',
             mask: true,
           })
-          setTimeout(() => {
-            wx.redirectTo({
-              url: drving({
-                trip_id: trip.id!,
-              }),
-              complete: () => {
-                wx.hideLoading()
-              }
-            })
+          const carRefresher = setInterval(async () => {
+            const c = await CarService.getCar(this.data.carID)
+            if (c.status === car.v1.CarStatus.UNLOCKED) {
+              this.clearCarRefresher()
+              wx.redirectTo({
+                url: drving({
+                  trip_id: trip.id!,
+                }),
+                complete: () => {
+                  wx.hideLoading()
+                }
+              })
+            }
           }, 2000)
+          this.setData({
+            carRefresher,
+          })
         },
         fail: () => {
           wx.showToast({
@@ -89,6 +94,18 @@ Component({
           })
         }
       })
+    },
+    onUnload() {
+      this.clearCarRefresher()
+      wx.hideLoading()
+    },
+    clearCarRefresher() {
+      if (this.data.carRefresher) {
+        clearInterval(this.data.carRefresher)
+        this.setData({
+          carRefresher: 0,
+        })
+      }
     },
   }
 })
