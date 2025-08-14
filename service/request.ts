@@ -3,7 +3,7 @@ import { auth } from "./proto_gen/auth/auth_pb"
 
 export namespace Coolcar {
     export const serverAddr = 'http://localhost:8080'
-    export const WsAddr = 'ws://localhost:9090'
+    export const WsAddr = 'ws://localhost:8080'
     const AUTH_ERR = 'AUTH_ERR'
 
     const authData = {

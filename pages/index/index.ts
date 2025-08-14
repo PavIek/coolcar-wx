@@ -88,7 +88,7 @@ Component({
       }
       const navigateToRegister = async () => {
         // TODO: get car id from result
-        const carID = '67db79a1a177edde56b39cf2'
+        const carID = '60af01e5a21ead3dccbcd1d9'
         const lockURL = lock({
           car_id: carID,
         })
